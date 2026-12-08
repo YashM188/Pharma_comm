@@ -1,0 +1,27 @@
+# CLI tools this pack's agents invoke via `exec` — validated by `serve` at
+# boot and by `aicore cli-hub check`; `aicore cli-hub install` validates each
+# first and only fills genuine gaps.
+#
+# CLI TOOLS ONLY. An MCP server is a different execution model and must never
+# be declared here.
+#
+# owner: domain  -> ships with this pack
+# installer: pip | npm | npm-global | brew | build
+tools:
+  # Compute NBRx and TRx trend by territory from a claims extract
+  #
+  # Rides this pack's OWN wheel as a console script, so it is present wherever
+  # the pack is installed and this entry is validate-only in practice.
+  # `installer: pip` is the mechanism for filling a gap and needs a `package:`
+  # before it can act, which only means something once this pack is published.
+  - name: iof-pharma_comm-nbrx_trend
+    owner: domain
+    installer: pip
+    # package: pharma-comm-workspace          # uncomment once this pack is on an index
+    bin: iof-pharma_comm-nbrx_trend
+    # `check:` REPLACES the `bin:` probe with a shell command (rc 0 = present).
+    # Do not add one for a console script: `bin:` also looks in the running
+    # interpreter's own Scripts/ directory, which is exactly where a
+    # non-activated venv keeps it, and a shell `check:` reports a false gap
+    # there. Use `check:` for a tool whose presence needs more than a PATH hit.
+    # check: "iof-pharma_comm-nbrx_trend --version"

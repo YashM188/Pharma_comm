@@ -1,0 +1,33 @@
+# The dataset catalog this workflow's steps read BEFORE querying anything.
+#
+# WHY IT SHIPS EVEN WHILE IT IS EMPTY. `{{metadata_dir}}` resolves to the
+# workflow's own `metadata/` directory, and to the EMPTY STRING when there
+# isn't one — so a step prompt saying "read the catalog in `{{metadata_dir}}`"
+# rendered as "read the catalog in ``" and the agent spent its first several
+# turns searching the filesystem for a directory that was never going to exist.
+# A catalog that is present and honestly empty is a fact the agent can act on;
+# an empty path is not.
+#
+# The catalog is the agent's ONLY source of entity and column names — it does
+# not guess them, and `iof-query` returns the schema plus fuzzy suggestions on
+# any not-found error, so one wrong name costs one round rather than five.
+#
+# Put real numbers in `description`: cardinality, ranges, totals, value
+# distributions. They are what let the agent choose the right entity without a
+# discovery query. Do NOT add example queries or from-clauses — they bias the
+# shape of every answer.
+
+entities:
+  - name: claims_q3
+    source_path: "data/claims_q3.csv"
+    description: >
+      Monthly prescription counts per sales territory, 2026-05..2026-07,
+      20 rows across 7 territories. One row per territory-month. T-106 Pacific
+      has NO 2026-06 row — the extract is incomplete there, so it cannot be
+      trended and must be reported as a gap rather than interpolated.
+    dimensions:
+      - {name: territory,         description: "sales territory, `T-1NN Region`; 7 distinct"}
+      - {name: month,             description: "YYYY-MM; 2026-05, 2026-06, 2026-07"}
+      - {name: nbrx,              description: "new prescriptions that month; 142..544"}
+      - {name: trx,               description: "total prescriptions that month; 1301..3971"}
+      - {name: payer_access_tier, description: "preferred | non-preferred | step-therapy, as of that month"}

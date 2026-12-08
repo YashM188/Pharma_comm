@@ -1,0 +1,19 @@
+# The tools this workspace sends CASE ACTIONS through, by delivery kind.
+#
+# A rulebook says HOW an action reaches the world ("delivery": "email");
+# this file says WHICH tool does it here. The platform's `case_action`
+# workflow names no tool: the engine narrows its act step to exactly these,
+# `iof-case ctx` hands it the one for the action, and `iof-case rulebook
+# put` refuses a rulebook whose delivery kind has no tool declared.
+#
+# A workspace's own ~/.iobot/workspaces/<code>/deliveries.yaml, or
+# IOF_CASE_DELIVERIES (a JSON object), outranks this file.
+# `iof-case deliveries` shows what resolves. Tool names are the MCP tool
+# names as the runtime exposes them (`mcp_<server>_<tool>`).
+#
+# email:
+#   tool: mcp_<server>_send_email
+# monitoring_task:
+#   tool: mcp_<server>_create_task
+# verification:
+#   tools: [mcp_<server>_read_record]

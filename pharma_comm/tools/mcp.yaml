@@ -1,0 +1,11 @@
+# MCP servers this pack's content needs — the PACK tier of the declaration
+# merge (pack -> global -> workspace, higher tier wins by server name).
+# Entries are iobot MCPServerConfig-shaped; ${VAR} references stay
+# unexpanded here and resolve from the environment at config load, so no
+# secret ever ships in the wheel. NOT tools.yaml: that file declares CLI
+# binaries agents run via exec — a different execution model.
+mcp_servers:
+  inventory:
+    args:
+    - C:\Users\YMahesh1\pharma_comm\inventory_server.py
+    command: C:\Users\YMahesh1\pharma_comm\.venv\Scripts\python.exe

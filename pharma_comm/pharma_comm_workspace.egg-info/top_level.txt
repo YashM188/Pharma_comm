@@ -1,0 +1,6 @@
+brand_sol
+pharma_comm_agents
+pharma_comm_knowledge
+pharma_comm_memory
+pharma_comm_skills
+pharma_comm_tools

@@ -1,0 +1,21 @@
+# Workspace manifest — one FAMILY, many solutions, FLAT layout.
+#
+# Read by `aicore workspace attach / diff / pull pharma_comm` (the review and
+# promotion path) and by the `aicore new-*` grow commands, to find this
+# workspace's content roots. The engine reads the SAME directories through
+# the pyproject package-dir mapping (`pip install -e .`), so a run or a chat
+# resolves your files directly - nothing is pushed. Paths are relative to
+# this file and must stay inside the repo.
+solution: pharma_comm
+version: 1
+roots:
+  agents: [agents]
+  skills: [skills]
+# No solutions yet — `aicore new-solution <name>` (run inside this repo)
+# adds solutions/<name>/workflows/ and lists it here.
+solutions:
+  brand:
+    workflows:
+      - solutions/brand/workflows
+    swarms:
+      - solutions/brand/swarms

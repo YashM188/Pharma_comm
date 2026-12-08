@@ -1,0 +1,63 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pharma-comm-workspace"
+version = "0.1.0"
+description = "Pharma Comm workspace for AI Core Harness"
+requires-python = ">=3.11"
+dependencies = [
+    # The SDK — names come from the index this environment installed from,
+    # deliberately unpinned. Add your tools' pip dependencies here too: a
+    # skill-embedded script or CLI tool importing pillow/pandas/... needs the
+    # pod venv to actually have it.
+    "ai-core-harness-engine",
+    "ai-core-harness-skills",
+    "pyyaml",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+# THE PLUG-IN SEAM. One entry point for the workspace's shared content
+# (agents + skills + tools) and one per solution (its workflows). Every
+# pack() returns the SAME Pack.name — the family code — which is what merges
+# them into one catalog entry instead of unrelated packs.
+[project.entry-points."aicore.packs"]
+pharma_comm = "pharma_comm_tools:pack"
+brand = "brand_sol:pack"
+
+# Deterministic CLI tools this workspace's agents run via `exec`.
+[project.scripts]
+iof-pharma_comm-nbrx_trend = "pharma_comm_tools.nbrx_trend:main"
+
+# FLAT ON DISK, PACKAGED FOR THE ENGINE. The directories stay `agents/`,
+# `skills/`, `tools/`, `solutions/<name>/` — the unique import names exist
+# only in this mapping. That is what lets the engine READ YOUR FILES: in an
+# editable install `files("pharma_comm_agents")` resolves to the source tree, so
+# an edit is live immediately, with no build step and nothing to push.
+[tool.setuptools]
+packages = ["pharma_comm_tools", "pharma_comm_agents", "pharma_comm_skills", "pharma_comm_memory", "pharma_comm_knowledge", "brand_sol"]
+
+[tool.setuptools.package-dir]
+pharma_comm_tools = "tools"
+pharma_comm_agents = "agents"
+pharma_comm_skills = "skills"
+# Curated workspace memory (memory/ at the repo root, routed by path) —
+# background context every agent of this workspace receives. Mapped like
+# agents/ and skills/ so the wheel ships it and `files()` can resolve it.
+pharma_comm_memory = "memory"
+# Knowledge bases the workspace ships: one folder per base, knowledge/<name>/,
+# synced and searched as the base <name> (`aicore kb sync <name>`).
+pharma_comm_knowledge = "knowledge"
+brand_sol = "solutions/brand"
+
+[tool.setuptools.package-data]
+pharma_comm_tools = ["tools.yaml", "mcp.yaml", "deliveries.yaml"]
+# Dotfiles need their own pattern: `**/*` does not match `.no_discovery`.
+pharma_comm_agents = ["**/*", "**/.no_discovery"]
+pharma_comm_skills = ["**/*"]
+pharma_comm_memory = ["**/*"]
+pharma_comm_knowledge = ["**/*"]
+brand_sol = ["workflows/**/*", "workflows/**/.no_discovery", "swarms/**/*"]

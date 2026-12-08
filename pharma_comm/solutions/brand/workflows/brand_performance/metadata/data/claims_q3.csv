@@ -1,0 +1,21 @@
+territory,month,nbrx,trx,payer_access_tier
+T-101 Northeast,2026-05,412,3180,preferred
+T-101 Northeast,2026-06,398,3145,preferred
+T-101 Northeast,2026-07,389,3102,preferred
+T-102 Mid-Atlantic,2026-05,377,2894,preferred
+T-102 Mid-Atlantic,2026-06,361,2850,non-preferred
+T-102 Mid-Atlantic,2026-07,288,2601,non-preferred
+T-103 Southeast,2026-05,455,3402,preferred
+T-103 Southeast,2026-06,468,3455,preferred
+T-103 Southeast,2026-07,479,3510,preferred
+T-104 Great Lakes,2026-05,301,2210,non-preferred
+T-104 Great Lakes,2026-06,294,2188,non-preferred
+T-104 Great Lakes,2026-07,247,2044,step-therapy
+T-105 Texas,2026-05,388,2977,preferred
+T-105 Texas,2026-06,392,3001,preferred
+T-105 Texas,2026-07,371,2955,preferred
+T-106 Pacific,2026-05,520,3888,preferred
+T-106 Pacific,2026-07,544,3971,preferred
+T-107 Mountain,2026-05,198,1502,step-therapy
+T-107 Mountain,2026-06,191,1488,step-therapy
+T-107 Mountain,2026-07,142,1301,step-therapy

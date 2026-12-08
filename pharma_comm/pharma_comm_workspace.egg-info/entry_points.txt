@@ -1,0 +1,6 @@
+[aicore.packs]
+brand = brand_sol:pack
+pharma_comm = pharma_comm_tools:pack
+
+[console_scripts]
+iof-pharma_comm-nbrx_trend = pharma_comm_tools.nbrx_trend:main

@@ -1,0 +1,6 @@
+ai-core-harness-engine
+ai-core-harness-skills
+pyyaml
+
+[dev]
+pytest

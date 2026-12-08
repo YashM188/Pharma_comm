@@ -1,0 +1,119 @@
+name: brand_performance
+description: >-
+  2-step Pharma Comm workflow: analyze then review.
+
+protocol:
+  required_keys: ["STATUS", "OUTPUT"]
+
+# Learning is governed by the platform's learning system (methods distilled
+# from completed steps, human-approved, outcomes measured). To opt THIS
+# workflow out of learning entirely, uncomment:
+# learning: disabled
+
+# Per-workflow variables, readable from every step prompt as `{{window_days}}`.
+# Values must be quoted strings — `Workflow.vars` is Dict[str, str] and pydantic
+# refuses the whole workflow otherwise.
+# vars:
+#   window_days: "180"
+
+team:
+  - role: brand_analyst
+  - role: medical_reviewer
+  - role: market_access_analyst
+  - role: executive_summary_writer
+  - role: territory_planner
+  - role: business_recommendations
+
+roles:
+  # `skills:` is the EXACT set this role runs the job with. Any always:true
+  # skill you do not name here is DROPPED by create_filtered_workspace.
+  # THE ONE EXCEPTION is output_protocol, which is added unconditionally --
+  # without it the step cannot report success, so a list cannot drop it.
+  # It also ADDS: a name is resolved from the whole workspace catalog, so you
+  # may name a skill this agent does not hold.
+  - name: brand_analyst
+    prompt: roles/brand_analyst.md
+    # No `skills:` key, so every skill this agent carries loads.
+    # Add one only when this job needs a narrower set. It drops every
+    # always:true skill it does not name, EXCEPT output_protocol, which
+    # create_filtered_workspace adds unconditionally.
+    # skills:
+    #   - <a skill this job needs>
+
+  - name: medical_reviewer
+    prompt: roles/medical_reviewer.md
+  - name: market_access_analyst
+    prompt: roles/market_access_analyst.md
+  - name: executive_summary_writer
+    prompt: roles/executive_summary_writer.md
+  - name: territory_planner
+    prompt: roles/territory_planner.md
+  - name: business_recommendations
+    prompt: roles/business_recommendations.md
+    # skills:
+    #   - output_protocol
+
+steps:
+  - key: analyze
+    title: Analyze
+    role: brand_analyst
+    prompt: steps/analyze.md
+    max_attempts: 2
+    requires_artifacts:
+      - path: analyze.md
+        publish: true
+      - path: nbrx_dataset.csv
+        publish: true
+
+  - key: review
+    title: Review
+    role: medical_reviewer
+    prompt: steps/review.md
+    deps: [analyze]
+    max_attempts: 2
+    # Fail-closed gate: even on STATUS: done, a missing or empty file flips the
+    # step to failed and retries. This is what stops a broken handoff from
+    # becoming a fabricated downstream section.
+    requires_artifacts:
+    - path: medical_review.docx
+      publish: true
+
+  - key: market_access
+    title: Market Access Review
+    role: market_access_analyst
+    prompt: steps/market_access.md
+    deps: [review]
+    max_attempts: 2
+    requires_artifacts:
+    - path: market_access_brief.pdf
+      publish: true
+
+  - key: executive_summary
+    title: Executive Summary
+    role: executive_summary_writer
+    prompt: steps/executive_summary.md
+    deps: [market_access]
+    max_attempts: 2
+    requires_artifacts:
+      - path: executive_summary.md
+        publish: true
+
+  - key: territory_planning
+    title: Territory Planning
+    role: territory_planner
+    prompt: steps/territory_planning.md
+    deps: [executive_summary]
+    max_attempts: 2
+    requires_artifacts:
+    - path: territory_plan.xlsx
+      publish: true
+
+  - key: recommendations
+    title: Recommendations
+    role: business_recommendations
+    prompt: steps/recommendations.md
+    deps: [territory_planning]
+    max_attempts: 2
+    requires_artifacts:
+    - path: leadership_deck.pptx
+      publish: true
